@@ -23,5 +23,8 @@ namespace VeterinerKlinikSistemi.Models
 
         public bool IsActive { get; set; } = true;
         public DateTime AssignedAt { get; set; } = DateTime.UtcNow;
+
+        public TimeSpan? WorkStartTime { get; set; }
+        public TimeSpan? WorkEndTime { get; set; } 
     }
 }
