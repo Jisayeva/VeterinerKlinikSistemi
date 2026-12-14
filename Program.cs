@@ -1,4 +1,42 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinikSistemi.Data;
+using VeterinerKlinikSistemi.Models;
+using VeterinerKlinikSistemi.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// PostgreSql Baglantisi (secrets.json icindeki DefaultConnection'i okur)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+// Identity (Kullanici ve Rol Yonetimi)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>
+(options =>
+{
+    options.Password.RequireDigit = true;
+    options.Password.RequiredLength = 6;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
+
+// Giris yapmamis kullanicilarin yonlendirilicegi sayfa
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+// Coklu klinik baglam servisi
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentClinicService, CurrentClinicService>();
+
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -16,6 +54,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
