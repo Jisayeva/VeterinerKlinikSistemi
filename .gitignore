@@ -1,4 +1,7 @@
-/.vs
-/obj
-bin/Debug/net10.0/zh-Hans/Microsoft.CodeAnalysis.Workspaces.resources.dll
-/bin
+.vs/
+*.csproj.user
+*.suo
+obj/
+bin/
+appsettings.Development.json
+secrets.json
