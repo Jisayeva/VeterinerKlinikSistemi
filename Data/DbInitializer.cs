@@ -165,7 +165,7 @@ namespace VeterinerKlinikSistemi.Data
                 }
             }
 
-            // Kullanici zaten varsa bile eksik rolleri tamamlar
+           
             foreach (var role in systemRoles)
             {
                 if(!await userManager.IsInRoleAsync(user, role))

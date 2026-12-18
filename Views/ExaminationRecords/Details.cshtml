@@ -1,0 +1,39 @@
+﻿@model VeterinerKlinikSistemi.Models.ExaminationRecord
+@{
+    ViewData["Title"] = "Muayene Detayı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white d-flex justify-content-between">
+                <h4 class="mb-0">Muayene Kaydı — @Model.Appointment.Pet.Name</h4>
+                <span>@Model.Appointment.Service.Name</span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Klinik</dt>
+                    <dd class="col-sm-8">@Model.Clinic.Name</dd>
+
+                    <dt class="col-sm-4">Veteriner</dt>
+                    <dd class="col-sm-8">Dr. @Model.Appointment.Veterinarian.User.FirstName @Model.Appointment.Veterinarian.User.LastName</dd>
+
+                    <dt class="col-sm-4">Tanı</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.Diagnosis</dd>
+
+                    <dt class="col-sm-4">Tedavi</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Treatment) ? "-" : Model.Treatment)</dd>
+
+                    <dt class="col-sm-4">Reçete</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Prescription) ? "-" : Model.Prescription)</dd>
+
+                    <dt class="col-sm-4">Kontrol Tarihi</dt>
+                    <dd class="col-sm-8">@(Model.FollowUpDate.HasValue ? Model.FollowUpDate.Value.ToString("dd.MM.yyyy") : "-")</dd>
+                </dl>
+            </div>
+            <div class="card-footer">
+                <a asp-controller="Appointments" asp-action="Index" class="btn btn-secondary">Randevulara Dön</a>
+            </div>
+        </div>
+    </div>
+</div>

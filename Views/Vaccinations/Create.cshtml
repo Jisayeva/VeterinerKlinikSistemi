@@ -1,0 +1,61 @@
+﻿@model VeterinerKlinikSistemi.Models.ViewModels.VaccinationViewModel
+@{
+    ViewData["Title"] = "Yeni Aşı Kaydı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Yeni Aşı Kaydı</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="PetId" class="form-label">Evcil Hayvan</label>
+                        <select asp-for="PetId" asp-items="ViewBag.Pets" class="form-select">
+                            <option value="0">Seçiniz...</option>
+                        </select>
+                        <span asp-validation-for="PetId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="VaccineName" class="form-label">Aşı Adı</label>
+                        <input asp-for="VaccineName" class="form-control" placeholder="Örn: Kuduz, Karma" />
+                        <span asp-validation-for="VaccineName" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="AdministeredDate" class="form-label">Yapıldığı Tarih</label>
+                            <input asp-for="AdministeredDate" type="date" class="form-control" />
+                            <span asp-validation-for="AdministeredDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NextDueDate" class="form-label">Sonraki Doz (Opsiyonel)</label>
+                            <input asp-for="NextDueDate" type="date" class="form-control" />
+                            <span asp-validation-for="NextDueDate" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Notlar (Opsiyonel)</label>
+                        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

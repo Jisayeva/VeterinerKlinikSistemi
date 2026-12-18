@@ -1,0 +1,98 @@
+﻿@model IEnumerable<VeterinerKlinikSistemi.Models.ViewModels.VeterinarianListItemViewModel>
+@{
+    ViewData["Title"] = "Veteriner Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Veteriner Yönetimi</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı veteriner hekim bulunmamaktadır.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Uzmanlık</th>
+                    <th>Klinik</th>
+                    <th>Çalışma Saatleri</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.FullName</div>
+                            <small class="text-muted">@item.Email</small>
+                        </td>
+                        <td>
+                            <div>@item.Specialization</div>
+                            @if (!string.IsNullOrWhiteSpace(item.LicenseNumber))
+                            {
+                                <small class="text-muted">Sicil: @item.LicenseNumber</small>
+                            }
+                        </td>
+                        <td>@item.ClinicName</td>
+                        <td>
+                            @if (item.WorkStartTime.HasValue && item.WorkEndTime.HasValue)
+                            {
+                                @($"{item.WorkStartTime.Value:hh\\:mm} - {item.WorkEndTime.Value:hh\\:mm}")
+                            }
+                            else
+                            {
+                                <span class="text-danger">Tanımlanmamış</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Pasif</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.Id" asp-route-membershipId="@item.MembershipId"
+                               class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            @if (item.IsActive)
+                            {
+                                <form asp-action="Delete" asp-route-id="@item.Id" asp-route-membershipId="@item.MembershipId"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu veteriner hekimi bu klinikte pasife almak istediğinize emin misiniz?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Pasife Al</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

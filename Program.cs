@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol.AspNetCore;
+using ModelContextProtocol.Server;
 using VeterinerKlinikSistemi.Data;
+using VeterinerKlinikSistemi.Mcp;
 using VeterinerKlinikSistemi.Models;
 using VeterinerKlinikSistemi.Services;
 
@@ -14,8 +17,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 // Identity (Kullanici ve Rol Yonetimi)
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>
-(options =>
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = false;
     options.Password.RequiredLength = 3;
@@ -28,7 +30,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
-// Giris yapmamis kullanicilarin yonlendirilicegi sayfa
+// Giris yapmamis kullanicilarin yonlendirilecegi sayfa
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -39,9 +41,20 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentClinicService, CurrentClinicService>();
 
-
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddScoped<ClinicQueryService>();
+builder.Services.AddScoped<AppointmentService>();
+
+
+builder.Services
+    .AddMcpServer()
+    .WithHttpTransport(options =>
+    {
+        options.SessionMode = HttpServerSessionMode.Stateless;
+    })
+    .WithTools<ClinicMcpTools>();
 
 var app = builder.Build();
 await DbInitializer.SeedAsync(app.Services);
@@ -50,7 +63,6 @@ await DbInitializer.SeedAsync(app.Services);
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -67,5 +79,6 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapMcp("/mcp").RequireAuthorization();
 
 app.Run();

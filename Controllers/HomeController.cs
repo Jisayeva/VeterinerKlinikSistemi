@@ -1,14 +1,29 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using VeterinerKlinikSistemi.Models;
+using VeterinerKlinikSistemi.Models.ViewModels;
+using VeterinerKlinikSistemi.Services;
 
 namespace VeterinerKlinikSistemi.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ClinicQueryService _queryService;
+
+        public HomeController(ClinicQueryService queryService)
         {
-            return View();
+            _queryService = queryService;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var model = new HomeDashboardViewModel
+            {
+                Services = await _queryService.GetActiveServicesAsync(),
+                Veterinarians = await _queryService.GetActiveVeterinariansAsync()
+            };
+
+            return View(model);
         }
 
         public IActionResult Privacy()

@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 
 namespace VeterinerKlinikSistemi.Models
 {
@@ -21,9 +23,11 @@ namespace VeterinerKlinikSistemi.Models
         [StringLength(60)]
         public string? Breed { get; set; }
 
+        [Column(TypeName = "date")]
         public DateTime? BirthDate { get; set; }
 
-        [Range(typeof(decimal), "0.1", "200", ErrorMessage = "Kilo 0.1 ile 200 kg arasında olmalıdır.")]
+
+        [Range(0.1, 200, ErrorMessage = "Kilo 0.1 ile 200 kg arasında olmalıdır.")]
         public decimal? WeightKg {  get; set; }
 
         [StringLength(250)]
